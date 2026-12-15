@@ -1,0 +1,44 @@
+{
+  "cross_validation_train": [
+    {
+      "model": "random_forest",
+      "AUC latih (CV)": 0.716,
+      "AUC validasi (CV)": 0.624,
+      "std validasi": 0.052,
+      "selisih": 0.092
+    },
+    {
+      "model": "xgboost",
+      "AUC latih (CV)": 0.716,
+      "AUC validasi (CV)": 0.618,
+      "std validasi": 0.05,
+      "selisih": 0.098
+    }
+  ],
+  "thresholds": {
+    "random_forest": 0.4904012911585889,
+    "xgboost": 0.42902010679244995
+  },
+  "params": {
+    "random_forest": {
+      "n_estimators": 150,
+      "max_depth": 5,
+      "min_samples_leaf": 50,
+      "max_features": 0.5,
+      "class_weight": "balanced_subsample",
+      "random_state": 42,
+      "n_jobs": -1
+    },
+    "xgboost": {
+      "n_estimators": 200,
+      "max_depth": 1,
+      "learning_rate": 0.05,
+      "min_child_weight": 5,
+      "reg_lambda": 10,
+      "subsample": 0.8,
+      "scale_pos_weight": 3.9,
+      "eval_metric": "logloss",
+      "random_state": 42
+    }
+  }
+}
