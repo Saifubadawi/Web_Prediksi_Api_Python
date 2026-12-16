@@ -9,6 +9,7 @@ use App\Http\Controllers\InputJobController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [DashboardController::class, 'index'])->name('dashboard.index');
+Route::post('/dataset/preview', [DatasetController::class, 'preview'])->name('dataset.preview');
 Route::post('/dataset/proses', [DatasetController::class, 'store'])->name('dataset.store');
 Route::get('/dataset/template', [DatasetController::class, 'template'])->name('dataset.template');
 Route::get('/ekspor', [EksporController::class, 'index'])->name('ekspor.index');

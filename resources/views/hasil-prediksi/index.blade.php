@@ -1,11 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="page-intro">
-    <h2>{{ $title }}</h2>
-    <p>{{ $subtitle }}</p>
-</div>
-
 @if (session('status'))
     <div class="alert alert-success py-2 small">{{ session('status') }}</div>
 @endif
@@ -56,7 +51,8 @@
                 <div class="panel-body">
                     <table class="table table-sm table-emkl mb-0">
                         <tbody>
-                            <tr><th style="width: 45%;">ID Job</th><td>{{ $prediksiTerpilih->jobImpor->id_job }}</td></tr>
+                            <tr><th style="width: 45%;">ID Job Asli</th><td>{{ $prediksiTerpilih->jobImpor->id_job_asli ?? '-' }}</td></tr>
+                            <tr><th>Kode Job Sistem</th><td>{{ $prediksiTerpilih->jobImpor->kode_job_sistem ?? $prediksiTerpilih->jobImpor->id_job }}</td></tr>
                             <tr><th>Tanggal sandar</th><td>{{ $prediksiTerpilih->jobImpor->tgl_sandar?->format('d-m-Y') ?? '—' }}</td></tr>
                             <tr><th>Tanggal PIB</th><td>{{ $prediksiTerpilih->jobImpor->tgl_pib?->format('d-m-Y') ?? '—' }}</td></tr>
                             <tr><th>Importir</th><td>{{ $prediksiTerpilih->jobImpor->kode_importir }}</td></tr>
@@ -120,29 +116,114 @@
             </div>
         </div>
         <div class="panel-body">
-            <div class="chart-wrapper">
-                @if ($prediksiTerpilih->shapResults->isNotEmpty())
-                    <table class="table table-sm table-emkl mb-0">
-                        <thead>
-                            <tr><th>Fitur</th><th>Nilai SHAP</th></tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($prediksiTerpilih->shapResults as $shap)
+            @if ($shapLokal['fiturUtama'] !== [])
+                <div class="shap-legend">
+                    <span class="status-badge status-badge-late"><i class="bi bi-arrow-up-right"></i> SHAP &gt; 0: Mendorong Terlambat</span>
+                    <span class="status-badge status-badge-safe"><i class="bi bi-arrow-down-right"></i> SHAP &lt; 0: Menurunkan Risiko</span>
+                </div>
+                <div class="shap-chart-box">
+                    <canvas id="chartShapLokal"></canvas>
+                </div>
+
+                @if ($shapLokal['detailTeratas'] !== [])
+                    <div class="table-responsive mt-4">
+                        <table class="table table-sm table-emkl align-middle mb-0">
+                            <thead>
                                 <tr>
-                                    <td>{{ $shap->feature_name }}</td>
-                                    <td>{{ number_format((float) $shap->shap_value, 6) }}</td>
+                                    <th>Fitur Spesifik (Top 10)</th>
+                                    <th class="text-end">Nilai SHAP</th>
+                                    <th>Arah Pengaruh</th>
                                 </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                @else
+                            </thead>
+                            <tbody>
+                                @foreach ($shapLokal['detailTeratas'] as $shap)
+                                    @php
+                                        $positif = $shap['shap_value'] >= 0;
+                                    @endphp
+                                    <tr>
+                                        <td>{{ $shap['label'] }}</td>
+                                        <td class="text-end fw-semibold {{ $positif ? 'text-danger' : 'text-success' }}">
+                                            {{ ($positif ? '+' : '').number_format($shap['shap_value'], 6) }}
+                                        </td>
+                                        <td>
+                                            <span class="status-badge {{ $positif ? 'status-badge-late' : 'status-badge-safe' }}">
+                                                {{ $positif ? 'Mendorong Terlambat' : 'Menurunkan Risiko' }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+
+                @push('scripts')
+                    <script>
+                        (function () {
+                            const canvas = document.getElementById('chartShapLokal');
+                            if (!canvas || typeof Chart === 'undefined') {
+                                return;
+                            }
+                            const labels = @json(array_column($shapLokal['fiturUtama'], 'label'));
+                            const values = @json(array_column($shapLokal['fiturUtama'], 'shap_value'));
+                            const colors = values.map((v) => v >= 0 ? 'rgba(217, 45, 59, 0.85)' : 'rgba(20, 133, 91, 0.85)');
+
+                            new Chart(canvas, {
+                                type: 'bar',
+                                data: {
+                                    labels,
+                                    datasets: [{
+                                        label: 'Kontribusi SHAP',
+                                        data: values,
+                                        backgroundColor: colors,
+                                        borderRadius: 6,
+                                    }],
+                                },
+                                options: {
+                                    indexAxis: 'y',
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: {
+                                        legend: { display: false },
+                                        tooltip: {
+                                            callbacks: {
+                                                label: (ctx) => {
+                                                    const val = Number(ctx.raw);
+                                                    const arah = val >= 0 ? 'Mendorong risiko terlambat' : 'Menurunkan risiko terlambat';
+                                                    return ` ${val >= 0 ? '+' : ''}${val.toFixed(6)} (${arah})`;
+                                                },
+                                            },
+                                        },
+                                    },
+                                    scales: {
+                                        x: {
+                                            grid: { color: '#eef2f9' },
+                                            title: { display: true, text: 'Nilai SHAP (negatif = aman, positif = berisiko terlambat)' },
+                                        },
+                                        y: {
+                                            grid: { display: false },
+                                        },
+                                    },
+                                },
+                            });
+                        })();
+                    </script>
+                @endpush
+            @else
+                <div class="chart-wrapper">
                     <div class="empty-state">
                         <i class="bi bi-bar-chart"></i>
                         <strong>Belum ada visualisasi SHAP</strong>
-                        <p>Nilai SHAP harus berasal dari perhitungan model sebenarnya, bukan data contoh.</p>
+                        <p>
+                            @if ($demo)
+                                Mode DEMO tidak menghitung SHAP. Jalankan prediksi dalam mode API untuk melihat kontribusi fitur.
+                            @else
+                                Nilai SHAP belum tersedia untuk prediksi ini. Pastikan layanan FastAPI endpoint <code>/shap/local</code> aktif.
+                            @endif
+                        </p>
                     </div>
-                @endif
-            </div>
+                </div>
+            @endif
         </div>
     </section>
 @else

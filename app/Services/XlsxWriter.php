@@ -26,6 +26,25 @@ class XlsxWriter
         $zip->close();
     }
 
+    public function writeTemplate(string $path): void
+    {
+        $headers = ['id_job_asli', 'tgl_sandar', 'tgl_pib', 'jenis_barang', 'kode_importir', 'pelayaran', 'pelabuhan', 'jumlah_kontainer', 'jenis_kontainer'];
+        $contoh = ['JOB-001', '2026-01-10', '2026-01-12', 'Elektronik', 'IMP001', 'PEL-A', 'Tanjung Priok', '2', '20FT'];
+        $petunjuk = [
+            'PETUNJUK:',
+            'Isi tgl_sandar & tgl_pib format YYYY-MM-DD (contoh 2026-01-10) atau DD-MM-YYYY/DD/MM/YYYY.',
+            'id_job_asli boleh kosong jika belum ada nomor pekerjaan perusahaan.',
+            'jumlah_kontainer angka bulat >= 1.',
+            'Jangan isi kolom target/prediksi (label, probabilitas, SHAP).',
+            '',
+            '',
+            '',
+            '',
+        ];
+
+        $this->write($path, [$headers, $contoh, $petunjuk]);
+    }
+
     private function contentTypes(): string
     {
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'

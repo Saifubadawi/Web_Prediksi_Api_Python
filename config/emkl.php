@@ -5,6 +5,7 @@ return [
     'maksimal_baris' => (int) env('DATASET_MAKSIMAL_BARIS', 1000),
     'ukuran_maksimal_kb' => 51200,
     'evaluation_file' => 'machine-learning/models/evaluation.json',
+    'shap_global_file' => 'machine-learning/models/shap_global.json',
     'kolom_wajib' => [
         'tgl_sandar',
         'tgl_pib',

@@ -1,11 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="page-intro">
-    <h2>Formulir Prediksi Job Baru</h2>
-    <p>Titik prediksi berada pada saat pengajuan PIB. Isi data yang sudah tersedia pada titik tersebut.</p>
-</div>
-
 @if ($errors->any())
     <div class="alert alert-danger py-2 small">
         <ul class="mb-0 ps-3">
@@ -34,20 +29,29 @@
         <div class="panel-body">
             <div class="row g-3 mb-3">
                 <div class="col-md-6">
-                    <label class="field-label" for="id_job">ID Job (opsional)</label>
-                    <input class="form-control" id="id_job" name="id_job" maxlength="50" placeholder="Dibuat otomatis bila kosong" value="{{ old('id_job') }}">
+                    <label class="field-label" for="id_job_asli">ID Job Asli Perusahaan (opsional)</label>
+                    <input class="form-control" id="id_job_asli" name="id_job_asli" maxlength="100" placeholder="Nomor pekerjaan asli (jika ada)" value="{{ old('id_job_asli') }}">
+                    <small class="text-muted">Jika kosong, sistem membuat kode internal unik (tidak menggantikan nomor asli).</small>
+                </div>
+                <div class="col-md-6">
+                    <label class="field-label" for="sumber_data">Jenis Data</label>
+                    <select class="form-select" id="sumber_data" name="sumber_data" required>
+                        <option value="menunggu_verifikasi" @selected(old('sumber_data','menunggu_verifikasi')==='menunggu_verifikasi')>Menunggu Verifikasi</option>
+                        <option value="actual" @selected(old('sumber_data')==='actual')>ACTUAL (terverifikasi)</option>
+                        <option value="demo" @selected(old('sumber_data')==='demo')>DEMO (simulasi/pengujian)</option>
+                    </select>
                 </div>
             </div>
             <div class="row g-3">
                 <div class="col-md-6">
                     <label class="field-label" for="tgl_sandar">Tanggal sandar kapal</label>
                     <input type="date" class="form-control" id="tgl_sandar" name="tgl_sandar" value="{{ old('tgl_sandar') }}">
-                    <small class="text-muted">Tampilan: <span id="tglSandarDisplay">—</span></small>
+                    <small class="text-muted">Tampilan: <span id="tglSandarDisplay">-</span></small>
                 </div>
                 <div class="col-md-6">
                     <label class="field-label" for="tgl_pib">Tanggal pengajuan PIB</label>
                     <input type="date" class="form-control" id="tgl_pib" name="tgl_pib" value="{{ old('tgl_pib') }}">
-                    <small class="text-muted">Tampilan: <span id="tglPibDisplay">—</span></small>
+                    <small class="text-muted">Tampilan: <span id="tglPibDisplay">-</span></small>
                 </div>
             </div>
 
@@ -55,15 +59,15 @@
                 <div class="row g-3">
                     <div class="col-md-4">
                         <span class="text-muted" style="font-size: 11px;">Jeda sandar ke PIB</span>
-                        <div class="fw-bold" id="jedaDisplay">—</div>
+                        <div class="fw-bold" id="jedaDisplay">-</div>
                     </div>
                     <div class="col-md-4">
                         <span class="text-muted" style="font-size: 11px;">Hari PIB</span>
-                        <div class="fw-bold" id="hariDisplay">—</div>
+                        <div class="fw-bold" id="hariDisplay">-</div>
                     </div>
                     <div class="col-md-4">
                         <span class="text-muted" style="font-size: 11px;">Bulan PIB</span>
-                        <div class="fw-bold" id="bulanDisplay">—</div>
+                        <div class="fw-bold" id="bulanDisplay">-</div>
                     </div>
                 </div>
             </div>
@@ -74,7 +78,7 @@
         <div class="panel-header">
             <div>
                 <h3>Karakteristik Impor</h3>
-                <p>Daftar kategori dapat dikonfigurasi melalui <code>config/emkl.php</code>.</p>
+                <p>Isi sesuai data pada titik prediksi (saat PIB).</p>
             </div>
             <i class="bi bi-boxes fs-4 text-primary"></i>
         </div>
@@ -130,9 +134,6 @@
                     </datalist>
                 </div>
             </div>
-            <p class="text-muted mt-3 mb-0" style="font-size: 11px;">
-                Daftar kategori masih kosong agar tidak mengarang nilai. Isi manual atau tambahkan melalui konfigurasi.
-            </p>
         </div>
     </section>
 
@@ -140,7 +141,7 @@
         <div class="panel-header">
             <div>
                 <h3>Pilih Algoritma Model</h3>
-                <p>Prediksi dijalankan oleh model yang sudah dilatih di Jupyter Notebook.</p>
+                <p>Prediksi dijalankan oleh model yang sudah dilatih.</p>
             </div>
             <i class="bi bi-cpu fs-4 text-primary"></i>
         </div>
@@ -163,7 +164,7 @@
                 </div>
             </div>
             <p class="text-muted mt-3 mb-0" style="font-size: 11px;">
-                Mode saat ini: {{ strtoupper(config('emkl.ml_mode')) }}. Hasil DEMO hanya untuk menguji alur, bukan hasil model.
+                Mode saat ini: {{ strtoupper(config('emkl.ml_mode')) }}. Hasil DEMO (model_version=DEMO) hanya untuk uji alur.
             </p>
         </div>
     </section>
@@ -174,7 +175,7 @@
             <li>Tanggal SPPB dan durasi PIB ke SPPB tidak digunakan.</li>
             <li>Tanggal billing dan status penerbitan SPPB tidak digunakan.</li>
             <li>Informasi yang baru tersedia setelah titik prediksi tidak digunakan.</li>
-            <li>HS Code tidak termasuk dalam sembilan fitur rancangan awal.</li>
+            <li>ID Job/kode sistem bukan fitur model.</li>
         </ul>
     </div>
 </form>

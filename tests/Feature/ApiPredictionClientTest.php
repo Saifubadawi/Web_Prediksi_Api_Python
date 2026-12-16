@@ -60,10 +60,11 @@ class ApiPredictionClientTest extends TestCase
             'hari_pib' => 5,
             'bulan_pib' => 1,
             'algorithm' => 'random_forest',
+            'status_data' => 'actual',
         ]);
 
         $this->assertDatabaseCount('shap_results', 1);
-        $this->assertDatabaseHas('jobs_impor', ['sumber_data' => 'actual']);
+        $this->assertDatabaseHas('jobs_impor', ['status_data' => 'actual', 'sumber_data' => 'actual', 'status_validasi' => 'valid']);
         $this->assertDatabaseHas('predictions', ['model_version' => 'v1', 'predicted_class' => true]);
         $this->assertSame(1, $prediksi->shapResults()->count());
     }

@@ -1,62 +1,72 @@
-<<<<<<< HEAD
-# Web_Prediksi_Api_Python
-=======
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+﻿# WebPrediksi (Laravel + FastAPI)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi WebPrediksi untuk penelitian skripsi:
+"Prediksi Risiko Keterlambatan Pengeluaran Barang Impor pada Perusahaan EMKL Menggunakan Random Forest dan XGBoost dengan Interpretasi SHAP serta Implementasi Dashboard Web."
 
-## About Laravel
+## Komponen
+- **Laravel (PHP)**: dashboard web, upload/input data, tampilan prediksi & SHAP.
+- **FastAPI (Python)**: API prediksi (`/predict`, `/predict/batch`, `/shap/local`, `/health`).
+- **Model ML**: artefak di `machine-learning/models/` (Random Forest & XGBoost).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Prasyarat (Windows 11)
+- PHP 8.3+ tersedia di `PATH` (Laragon/standalone). Cek: `php -v`
+- Python 3.10+ tersedia. Cek: `python --version`
+- Dependensi Laravel sudah terpasang (`vendor/`) dan `.env` sudah ada.
+- (Opsional, sekali saja) Virtual environment Python proyek.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+> Konfigurasi URL API Laravel ada di `.env` / `config/services.php` (`ML_API_URL=http://127.0.0.1:8001`). Port default: Laravel `8000`, FastAPI `8001`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Menjalankan dengan 1 perintah (disarankan)
+1. Pastikan dependensi Python FastAPI sudah terpasang (sekali saja, lihat bagian bawah).
+2. Klik dua kali **`start-webprediksi.bat`** (atau jalankan dari Command Prompt di folder proyek).
+3. Script akan:
+   - memeriksa PHP, Python, dan modul `fastapi`/`uvicorn`;
+   - memeriksa port 8000/8001 dan mendeteksi server yang sudah aktif (tidak menjalankan duplikat);
+   - menjalankan Laravel (`php artisan serve --host=127.0.0.1 --port=8000`) dan FastAPI (`python -m uvicorn main:app --host 127.0.0.1 --port 8001`) sebagai proses terpisah;
+   - menunggu server siap dan memeriksa health.
 
-## Learning Laravel
+### URL
+- Aplikasi Laravel: http://127.0.0.1:8000
+- API FastAPI: http://127.0.0.1:8001
+- Dokumentasi API (Swagger): http://127.0.0.1:8001/docs
+- Health API: http://127.0.0.1:8001/health
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Menghentikan
+- Klik dua kali **`stop-webprediksi.bat`**.
+- Script hanya menghentikan proses Laravel/FastAPI yang dicatat oleh WebPrediksi (PID di folder `.run/`). Proses PHP/Python lain tidak akan disentuh.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Setup Python (sekali saja, bila dependensi belum ada)
+Disarankan memakai virtual environment proyek agar tidak bentrok dengan Python lain.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```bat
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r python-api\requirements.txt
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Catatan:
+- Script startup **tidak** menginstal ulang dependensi otomatis.
+- Jika Anda memakai venv, letakkan di `.venv/` (atau `venv/` / `python-api/.venv/`) agar terdeteksi otomatis oleh `start-webprediksi.bat`.
 
-## Contributing
+## Menjalankan manual (alternatif)
+Laravel:
+```bat
+php artisan serve --host=127.0.0.1 --port=8000
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+FastAPI (dari folder `python-api`):
+```bat
+cd python-api
+python -m uvicorn main:app --host 127.0.0.1 --port 8001
+```
 
-## Code of Conduct
+## Troubleshooting
+- **PHP/Python tidak ditemukan**: pastikan sudah terpasang dan masuk `PATH`, lalu buka terminal baru.
+- **Dependensi FastAPI/Uvicorn belum terinstal**: aktifkan venv lalu jalankan `python -m pip install -r python-api\requirements.txt`.
+- **Port 8000/8001 sudah dipakai**: tutup aplikasi yang memakai port tersebut, atau pastikan itu memang server WebPrediksi yang sudah berjalan (script akan mendeteksi dan tidak menduplikasi).
+- **FastAPI health `model_ready: false`**: pastikan artefak model ada di `machine-learning/models/` (`random_forest.joblib`, `xgboost.joblib`).
+- **Laravel tidak bisa memanggil API**: cek `ML_API_URL` di `.env` (harus `http://127.0.0.1:8001` untuk lokal) dan pastikan FastAPI aktif.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
->>>>>>> c274a35 (uplod)
+## Catatan
+- Jangan mengubah kode prediksi/database saat troubleshooting startup.
+- Folder `.run/` menyimpan PID server milik aplikasi (dibuat otomatis).

@@ -1,0 +1,89 @@
+{
+  "model_version": "v1",
+  "algorithms": {
+    "random_forest": [
+      {
+        "feature_name": "numerik__jeda_sandar_pib",
+        "mean_abs_shap": 0.078
+      },
+      {
+        "feature_name": "numerik__jumlah_kontainer",
+        "mean_abs_shap": 0.0209
+      },
+      {
+        "feature_name": "kategori__pelayaran_MTT REYA",
+        "mean_abs_shap": 0.0167
+      },
+      {
+        "feature_name": "kategori__jenis_barang_KATAKAN BAA..GUSS SWEETENED CREAMER 48X505G (HS 19019099)",
+        "mean_abs_shap": 0.0162
+      },
+      {
+        "feature_name": "numerik__hari_pib",
+        "mean_abs_shap": 0.0115
+      },
+      {
+        "feature_name": "numerik__bulan_pib",
+        "mean_abs_shap": 0.0104
+      },
+      {
+        "feature_name": "kategori__pelayaran_SMC KLANG",
+        "mean_abs_shap": 0.008
+      },
+      {
+        "feature_name": "kategori__kode_importir_RIAU FOOD LESTARI",
+        "mean_abs_shap": 0.0044
+      },
+      {
+        "feature_name": "kategori__kode_importir_YHS INDONESIA",
+        "mean_abs_shap": 0.0032
+      },
+      {
+        "feature_name": "kategori__jenis_kontainer_20 FEET FCL",
+        "mean_abs_shap": 0.0026
+      }
+    ],
+    "xgboost": [
+      {
+        "feature_name": "numerik__jeda_sandar_pib",
+        "mean_abs_shap": 0.3825
+      },
+      {
+        "feature_name": "numerik__jumlah_kontainer",
+        "mean_abs_shap": 0.1483
+      },
+      {
+        "feature_name": "numerik__hari_pib",
+        "mean_abs_shap": 0.1253
+      },
+      {
+        "feature_name": "numerik__bulan_pib",
+        "mean_abs_shap": 0.0823
+      },
+      {
+        "feature_name": "kategori__jenis_barang_KATAKAN BAA..GUSS SWEETENED CREAMER 48X505G (HS 19019099)",
+        "mean_abs_shap": 0.079
+      },
+      {
+        "feature_name": "kategori__pelayaran_SMC KLANG",
+        "mean_abs_shap": 0.0683
+      },
+      {
+        "feature_name": "kategori__pelayaran_MTT REYA",
+        "mean_abs_shap": 0.0517
+      },
+      {
+        "feature_name": "kategori__jenis_kontainer_20 FCL",
+        "mean_abs_shap": 0.0464
+      },
+      {
+        "feature_name": "kategori__kode_importir_YHS INDONESIA",
+        "mean_abs_shap": 0.0188
+      },
+      {
+        "feature_name": "kategori__jenis_barang_SWEETENED CREAMER 505G & 1KG BRAND SEIYA MUAAANTEB (HS 19019099)",
+        "mean_abs_shap": 0.0106
+      }
+    ]
+  }
+}

@@ -6,6 +6,7 @@ use App\Models\JobImpor;
 use App\Models\ModelEvaluation;
 use App\Models\Prediction;
 use App\Models\ShapResult;
+use App\StatusData;
 use App\SumberData;
 use Database\Seeders\JobImporSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
@@ -21,6 +22,13 @@ class DatabaseStructureTest extends TestCase
         foreach (['jobs_impor', 'predictions', 'shap_results', 'model_evaluations'] as $tabel) {
             $this->assertTrue(Schema::hasTable($tabel), 'Tabel '.$tabel.' tidak ditemukan.');
         }
+
+        $this->assertTrue(Schema::hasColumn('jobs_impor', 'id_job_asli'));
+        $this->assertTrue(Schema::hasColumn('jobs_impor', 'kode_job_sistem'));
+        $this->assertTrue(Schema::hasColumn('jobs_impor', 'status_data'));
+        $this->assertTrue(Schema::hasColumn('jobs_impor', 'status_validasi'));
+        $this->assertTrue(Schema::hasColumn('jobs_impor', 'uploaded_by'));
+        $this->assertTrue(Schema::hasColumn('jobs_impor', 'uploaded_at'));
     }
 
     public function test_seeder_membuat_lima_job_berlabel_demo_tanpa_prediksi(): void
@@ -37,7 +45,7 @@ class DatabaseStructureTest extends TestCase
 
     public function test_prediksi_dan_shap_terhubung_ke_job(): void
     {
-        $job = JobImpor::factory()->create();
+        $job = JobImpor::factory()->create(['status_data' => StatusData::Actual, 'sumber_data' => SumberData::Actual]);
 
         $prediksi = $job->predictions()->create([
             'algorithm' => 'xgboost',

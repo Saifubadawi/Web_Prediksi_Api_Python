@@ -5,11 +5,6 @@
     $formatAngka = static fn ($nilai): string => number_format((float) $nilai, 4);
 @endphp
 
-<div class="page-intro">
-    <h2>{{ $title }}</h2>
-    <p>{{ $subtitle }}</p>
-</div>
-
 @if ($evaluasi->isEmpty())
     <div class="alert alert-info py-2 small">
         Metrik belum diisi agar tidak menampilkan angka eksperimen yang belum ada. Nilai diambil dari artefak hasil training.
@@ -77,7 +72,7 @@
     </div>
 </section>
 
-<div class="row g-3">
+<div class="row g-3 mb-3">
     <div class="col-12 col-xl-7">
         <section class="panel-card h-100">
             <div class="panel-header">
@@ -152,17 +147,103 @@
     <div class="panel-header">
         <div>
             <h3>Global Feature Importance</h3>
-            <p>Urutan fitur berdasarkan rata-rata nilai absolut SHAP.</p>
+            <p>Urutan fitur paling berpengaruh berdasarkan rata-rata nilai absolut SHAP (<code>mean|SHAP|</code>).</p>
         </div>
     </div>
     <div class="panel-body">
-        <div class="chart-wrapper">
-            <div class="empty-state">
-                <i class="bi bi-list-check"></i>
-                <strong>Belum ada hasil SHAP global</strong>
-                <p>Nilai berasal dari notebook analisis SHAP, bukan angka contoh.</p>
+        @if ($shapGlobal !== [])
+            <div class="row g-4">
+                @foreach ($shapGlobal as $algo => $items)
+                    @php
+                        $namaAlgo = $algo === 'xgboost' ? 'XGBoost' : 'Random Forest';
+                        $warnaBar = $algo === 'xgboost' ? 'rgba(27, 53, 102, 0.85)' : 'rgba(47, 111, 237, 0.85)';
+                    @endphp
+                    <div class="col-12 col-xl-6">
+                        <h4 class="h6 fw-bold mb-3">{{ $namaAlgo }}</h4>
+                        <div class="shap-chart-box">
+                            <canvas id="chartShapGlobal_{{ $algo }}"></canvas>
+                        </div>
+                        <div class="table-responsive mt-3">
+                            <table class="table table-sm table-emkl align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Fitur</th>
+                                        <th class="text-end">Mean |SHAP|</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($items as $item)
+                                        <tr>
+                                            <td>{{ $item['label'] }}</td>
+                                            <td class="text-end fw-semibold">{{ number_format($item['mean_abs_shap'], 4) }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    @push('scripts')
+                        <script>
+                            (function () {
+                                const canvas = document.getElementById('chartShapGlobal_{{ $algo }}');
+                                if (!canvas || typeof Chart === 'undefined') {
+                                    return;
+                                }
+                                const shortLabels = @json(array_column($items, 'short_label'));
+                                const fullLabels = @json(array_column($items, 'label'));
+                                const values = @json(array_column($items, 'mean_abs_shap'));
+
+                                new Chart(canvas, {
+                                    type: 'bar',
+                                    data: {
+                                        labels: shortLabels,
+                                        datasets: [{
+                                            label: 'Mean |SHAP| ({{ $namaAlgo }})',
+                                            data: values,
+                                            backgroundColor: '{{ $warnaBar }}',
+                                            borderRadius: 6,
+                                        }],
+                                    },
+                                    options: {
+                                        indexAxis: 'y',
+                                        responsive: true,
+                                        maintainAspectRatio: false,
+                                        plugins: {
+                                            legend: { display: false },
+                                            tooltip: {
+                                                callbacks: {
+                                                    title: (items) => fullLabels[items[0].dataIndex] || items[0].label,
+                                                    label: (ctx) => ` Mean |SHAP|: ${Number(ctx.raw).toFixed(4)}`,
+                                                },
+                                            },
+                                        },
+                                        scales: {
+                                            x: {
+                                                beginAtZero: true,
+                                                grid: { color: '#eef2f9' },
+                                                title: { display: true, text: 'Rata-rata |SHAP|' },
+                                            },
+                                            y: {
+                                                grid: { display: false },
+                                            },
+                                        },
+                                    },
+                                });
+                            })();
+                        </script>
+                    @endpush
+                @endforeach
             </div>
-        </div>
+        @else
+            <div class="chart-wrapper">
+                <div class="empty-state">
+                    <i class="bi bi-list-check"></i>
+                    <strong>Belum ada hasil SHAP global</strong>
+                    <p>Nilai berasal dari artefak <code>shap_global.json</code> hasil analisis notebook, bukan angka contoh.</p>
+                </div>
+            </div>
+        @endif
     </div>
 </section>
 

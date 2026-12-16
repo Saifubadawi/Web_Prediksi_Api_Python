@@ -1,3 +1,5 @@
+import logging
+
 from config import MODEL_DIR
 from services.model_service import (
     ModelUnavailableError,
@@ -7,6 +9,8 @@ from services.model_service import (
 )
 from schemas import Algorithm, JobFeatures, ShapItem, ShapResponse
 from services.preprocessing import FITUR
+
+logger = logging.getLogger(__name__)
 
 
 def penjelasan_lokal(job: JobFeatures, algorithm: Algorithm) -> ShapResponse:
@@ -21,8 +25,9 @@ def penjelasan_lokal(job: JobFeatures, algorithm: Algorithm) -> ShapResponse:
     try:
         artefak = muat_artefak(algorithm)
         preprocessor = artefak["preprocessor"]
+        model = artefak["model"]
         X = preprocessor.transform(matriks_fitur(job))
-        explainer = shap.TreeExplainer(artefak["model"])
+        explainer = shap.TreeExplainer(model)
         mentah = explainer.shap_values(X, check_additivity=False)
 
         if isinstance(mentah, list):
@@ -48,9 +53,12 @@ def penjelasan_lokal(job: JobFeatures, algorithm: Algorithm) -> ShapResponse:
             ShapItem(feature_name=str(nama), shap_value=float(nilai[i]))
             for i, nama in enumerate(nama_fitur)
         ]
+    except ModelUnavailableError:
+        raise
     except Exception as exc:
+        logger.exception("Perhitungan SHAP gagal untuk model %s", algorithm)
         raise ModelUnavailableError(
-            f"Perhitungan SHAP untuk {algorithm} gagal: {exc}"
+            f"Perhitungan SHAP untuk {algorithm} gagal: {type(exc).__name__}: {exc}"
         ) from exc
 
     return ShapResponse(

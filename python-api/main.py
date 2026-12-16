@@ -1,4 +1,6 @@
+import logging
 import secrets
+import traceback
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -14,6 +16,12 @@ from schemas import (
     ShapResponse,
 )
 from services import model_service, shap_service
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+)
+logger = logging.getLogger("webprediksi.api")
 
 app = FastAPI(
     title="EMKL Import Delay Risk Prediction API",
@@ -46,7 +54,30 @@ async def handler_model_tidak_tersedia(
     request: Request,
     exc: model_service.ModelUnavailableError,
 ) -> JSONResponse:
-    return JSONResponse(status_code=503, content={"detail": str(exc)})
+    tb = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+    logger.error("ModelUnavailableError pada %s %s\n%s", request.method, request.url.path, tb)
+    return JSONResponse(
+        status_code=503,
+        content={
+            "detail": str(exc),
+            "error_type": type(exc).__name__,
+            "traceback": tb,
+        },
+    )
+
+
+@app.exception_handler(Exception)
+async def handler_error_tak_terduga(request: Request, exc: Exception) -> JSONResponse:
+    tb = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+    logger.exception("Unhandled error pada %s %s", request.method, request.url.path)
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": f"{type(exc).__name__}: {exc}",
+            "error_type": type(exc).__name__,
+            "traceback": tb,
+        },
+    )
 
 
 @app.get("/health", response_model=HealthResponse)

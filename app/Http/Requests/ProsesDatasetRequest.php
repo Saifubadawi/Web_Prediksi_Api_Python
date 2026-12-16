@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\StatusData;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ProsesDatasetRequest extends FormRequest
 {
@@ -31,6 +33,10 @@ class ProsesDatasetRequest extends FormRequest
                 'max:'.config('emkl.ukuran_maksimal_kb'),
             ],
             'algorithm' => ['required', 'in:random_forest,xgboost'],
+            'sumber_data' => ['required', Rule::in(array_column(StatusData::cases(), 'value'))],
+            'mode' => ['nullable', Rule::in(['preview', 'commit'])],
+            'mapping' => ['nullable', 'array'],
+            'mapping.*' => ['nullable', 'string', 'max:150'],
         ];
     }
 
@@ -47,6 +53,8 @@ class ProsesDatasetRequest extends FormRequest
             'dataset.max' => 'Ukuran dataset maksimal 50 MB.',
             'algorithm.required' => 'Algoritma wajib dipilih.',
             'algorithm.in' => 'Algoritma tidak dikenali.',
+            'sumber_data.required' => 'Jenis data wajib dipilih (ACTUAL/DEMO/Menunggu Verifikasi).',
+            'sumber_data.in' => 'Jenis data tidak dikenali.',
         ];
     }
 }
