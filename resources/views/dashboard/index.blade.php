@@ -209,10 +209,18 @@
                                     <x-status-badge :status="$item->model_version === 'DEMO' ? 'demo' : ($item->predicted_class ? 'terlambat' : 'tidak')" />
                                 </td>
                                 <td><span class="badge bg-light text-dark border">{{ strtoupper($item->jobImpor->status_data?->value ?? $item->jobImpor->sumber_data?->value ?? '-') }}</span></td>
-                                <td>
+                                <td class="text-nowrap">
                                     <a class="btn btn-sm btn-outline-primary" href="{{ route('hasil-prediksi.index', ['prediction' => $item->id]) }}">
                                         <i class="bi bi-eye"></i> Detail
                                     </a>
+                                    <form action="{{ route('prediksi.destroy', $item) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus data prediksi ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <input type="hidden" name="redirect_to" value="{{ request()->fullUrl() }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </form>
                                 </td>
                             </tr>
                         @empty

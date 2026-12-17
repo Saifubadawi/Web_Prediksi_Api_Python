@@ -58,13 +58,22 @@ a {
 }
 
 .sidebar-brand-icon {
-    display: grid;
-    place-items: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
     width: 40px;
     height: 40px;
     border-radius: 11px;
     background: var(--blue-500);
+    color: #fff;
     font-size: 20px;
+    line-height: 1;
+}
+
+.sidebar-brand-icon i {
+    display: block;
+    line-height: 1;
 }
 
 .sidebar-brand strong,

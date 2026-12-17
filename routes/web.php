@@ -16,4 +16,5 @@ Route::get('/ekspor', [EksporController::class, 'index'])->name('ekspor.index');
 Route::get('/input-job', [InputJobController::class, 'index'])->name('input-job.index');
 Route::post('/input-job', [InputJobController::class, 'store'])->name('input-job.store');
 Route::get('/hasil-prediksi/{prediction?}', [HasilPrediksiController::class, 'index'])->name('hasil-prediksi.index');
+Route::delete('/prediksi/{prediction}', [HasilPrediksiController::class, 'destroy'])->name('prediksi.destroy');
 Route::get('/evaluasi-model', [EvaluasiModelController::class, 'index'])->name('evaluasi-model.index');
